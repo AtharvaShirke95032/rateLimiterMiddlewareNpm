@@ -20,6 +20,7 @@ const algorithms = {
 export function rateLimiter({
   client,
   algorithm = "token-bucket",
+  name,
   limit,
   windowMs,
   failOpen = true,
@@ -30,6 +31,7 @@ export function rateLimiter({
   validateOptions({
     client,
     algorithm,
+    name,
     algorithms,
     limit,
     windowMs,
@@ -40,12 +42,13 @@ export function rateLimiter({
   });
 
   const algo = algorithms[algorithm];
+  const limiterName = name ?? `${limit}-${windowMs}`;
 
   return async (req, res, next) => {
     if (skip(req)) return next();
 
     const id = keyGenerator(req);
-    const key = `ratelimit:${algo.prefix}:${id === undefined || id === null || id === "" ? req.ip : id}`;
+    const key = `ratelimit:${algo.prefix}:${limiterName}:${id === undefined || id === null || id === "" ? req.ip : id}`;
 
     let allowed, retryAfter;
 

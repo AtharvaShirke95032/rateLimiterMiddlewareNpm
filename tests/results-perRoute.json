@@ -1,0 +1,114 @@
+[
+  {
+    "test": "1. different settings, no names",
+    "algo": "fixed-window",
+    "expected": "3×/api ok; /upload still allowed (3×200 then 429); keys ratelimit:fixed:100-60000:::ffff:127.0.0.1 + ratelimit:fixed:3-60000:::ffff:127.0.0.1",
+    "actual": "/api: 3×200; /upload: 3×200, 1×429; keys: ratelimit:fixed:100-60000:::ffff:127.0.0.1, ratelimit:fixed:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "5. different settings, no names",
+    "algo": "token-bucket",
+    "expected": "3×/api ok; /upload still allowed (3×200 then 429); keys ratelimit:bucket:100-60000:::ffff:127.0.0.1 + ratelimit:bucket:3-60000:::ffff:127.0.0.1",
+    "actual": "/api: 3×200; /upload: 3×200, 1×429; keys: ratelimit:bucket:100-60000:::ffff:127.0.0.1, ratelimit:bucket:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "5. different settings, no names",
+    "algo": "sliding-window",
+    "expected": "3×/api ok; /upload still allowed (3×200 then 429); keys ratelimit:sliding:100-60000:::ffff:127.0.0.1 + ratelimit:sliding:3-60000:::ffff:127.0.0.1",
+    "actual": "/api: 3×200; /upload: 3×200, 1×429; keys: ratelimit:sliding:100-60000:::ffff:127.0.0.1, ratelimit:sliding:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "2. same settings, different names",
+    "algo": "fixed-window",
+    "expected": "login 3×200,429; signup unaffected 3×200,429",
+    "actual": "login: 3×200, 1×429; signup: 3×200, 1×429; keys: ratelimit:fixed:login:::ffff:127.0.0.1, ratelimit:fixed:signup:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "2. same settings, different names",
+    "algo": "token-bucket",
+    "expected": "login 3×200,429; signup unaffected 3×200,429",
+    "actual": "login: 3×200, 1×429; signup: 3×200, 1×429; keys: ratelimit:bucket:login:::ffff:127.0.0.1, ratelimit:bucket:signup:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "2. same settings, different names",
+    "algo": "sliding-window",
+    "expected": "login 3×200,429; signup unaffected 3×200,429",
+    "actual": "login: 3×200, 1×429; signup: 3×200, 1×429; keys: ratelimit:sliding:login:::ffff:127.0.0.1, ratelimit:sliding:signup:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "3. same settings, no names → shared",
+    "algo": "fixed-window",
+    "expected": "3×/a 200, then /b 429 (one key)",
+    "actual": "/a: 3×200; /b: 1×429; keys: ratelimit:fixed:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "3. same settings, no names → shared",
+    "algo": "token-bucket",
+    "expected": "3×/a 200, then /b 429 (one key)",
+    "actual": "/a: 3×200; /b: 1×429; keys: ratelimit:bucket:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "3. same settings, no names → shared",
+    "algo": "sliding-window",
+    "expected": "3×/a 200, then /b 429 (one key)",
+    "actual": "/a: 3×200; /b: 1×429; keys: ratelimit:sliding:3-60000:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "4. 2 instances, named limiter",
+    "algo": "fixed-window",
+    "expected": "alternating: 5×200 then 429; 120 parallel split: exactly 5×200",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429; parallel: 5×200; key: ratelimit:fixed:login:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "4. 2 instances, named limiter",
+    "algo": "token-bucket",
+    "expected": "alternating: 5×200 then 429; 120 parallel split: exactly 5×200",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429; parallel: 5×200; key: ratelimit:bucket:login:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "4. 2 instances, named limiter",
+    "algo": "sliding-window",
+    "expected": "alternating: 5×200 then 429; 120 parallel split: exactly 5×200",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429; parallel: 5×200; key: ratelimit:sliding:login:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "6. name validation",
+    "algo": "-",
+    "expected": "name \"\" → throws",
+    "actual": "throws: rateLimiter: \"name\" must be a non-empty string (got \"\")",
+    "pass": true
+  },
+  {
+    "test": "6. name validation",
+    "algo": "-",
+    "expected": "name 123 → throws",
+    "actual": "throws: rateLimiter: \"name\" must be a non-empty string (got 123)",
+    "pass": true
+  },
+  {
+    "test": "6. name validation",
+    "algo": "-",
+    "expected": "name omitted → accepted",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "6. name validation",
+    "algo": "-",
+    "expected": "name \"login\" → accepted",
+    "actual": "accepted",
+    "pass": true
+  }
+]

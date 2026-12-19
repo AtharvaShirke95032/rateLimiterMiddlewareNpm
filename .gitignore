@@ -5,3 +5,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# npm pack output
+*.tgz

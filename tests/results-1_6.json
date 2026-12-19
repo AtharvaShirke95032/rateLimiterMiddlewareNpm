@@ -1,0 +1,44 @@
+[
+  {
+    "test": "1. basic limit",
+    "algo": "fixed-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "sliding-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "token-bucket",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=12; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "sliding-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "token-bucket",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "fixed-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  }
+]

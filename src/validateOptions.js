@@ -1,6 +1,6 @@
 const show = (value) => (typeof value === "string" ? `"${value}"` : String(value));
 
-export function validateOptions({ client, algorithm, algorithms, limit, windowMs, failOpen, timeoutMs, skip, keyGenerator }) {
+export function validateOptions({ client, algorithm, name, algorithms, limit, windowMs, failOpen, timeoutMs, skip, keyGenerator }) {
   if (!client || typeof client.eval !== "function") {
     throw new Error(`rateLimiter: "client" must be a node-redis client (an object with an eval method)`);
   }
@@ -9,6 +9,10 @@ export function validateOptions({ client, algorithm, algorithms, limit, windowMs
     throw new Error(
       `rateLimiter: unknown "algorithm" (got ${show(algorithm)}). Use one of: ${Object.keys(algorithms).join(", ")}`
     );
+  }
+
+  if (name !== undefined && (typeof name !== "string" || name === "")) {
+    throw new Error(`rateLimiter: "name" must be a non-empty string (got ${show(name)})`);
   }
 
   if (!Number.isSafeInteger(limit) || limit < 1) {
