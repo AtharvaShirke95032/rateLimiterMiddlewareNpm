@@ -1,0 +1,464 @@
+[
+  {
+    "test": "13e. fixed-window Retry-After never 0",
+    "algo": "fixed-window",
+    "expected": "Retry-After ≥ 1 always",
+    "actual": "59685 blocked responses over 5 windows; Retry-After values: {\"1\":59685}",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "fixed-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "sliding-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "token-bucket",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=12; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "sliding-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "token-bucket",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "fixed-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "no args → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a node-redis client (an object with an eval method)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "missing client → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a node-redis client (an object with an eval method)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "fake client without eval → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a node-redis client (an object with an eval method)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "algorithm \"token-buckt\" → throws",
+    "actual": "throws: rateLimiter: unknown \"algorithm\" (got \"token-buckt\"). Use one of: fixed-window, token-bucket, sliding-window",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit 0 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 0)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit -1 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got -1)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit 2.5 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 2.5)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit \"5\" → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got \"5\")",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs 0 → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got 0)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs \"60s\" → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got \"60s\")",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "failOpen \"yes\" → throws",
+    "actual": "throws: rateLimiter: \"failOpen\" must be true or false (got \"yes\")",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "skip \"x\" → throws",
+    "actual": "throws: rateLimiter: \"skip\" must be a function",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "keyGenerator 123 → throws",
+    "actual": "throws: rateLimiter: \"keyGenerator\" must be a function",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs 0.5 → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got 0.5)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs 1500.5 → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got 1500.5)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit 1e21 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 1e+21)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs 1000 → accepted",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "limit NaN",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got NaN)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "windowMs Infinity",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got Infinity)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "limit 1e21 (huge)",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 1e+21)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "windowMs 0.5 (sub-ms)",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got 0.5)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "algorithm null",
+    "actual": "throws: rateLimiter: unknown \"algorithm\" (got null). Use one of: fixed-window, token-bucket, sliding-window",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "fake client {eval(){}}",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "client created but never connected",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12y. bad client at request time (info)",
+    "algo": "-",
+    "expected": "(observe)",
+    "actual": "fake {eval(){}}: 10th request next()=true, status=null, logged: \"Rate limiter error: undefined is not iterable (cannot read property Symbol(Symbol.iterator))\"",
+    "pass": true
+  },
+  {
+    "test": "12y. bad client at request time (info)",
+    "algo": "-",
+    "expected": "(observe)",
+    "actual": "never-connected client: 10th request next()=true, status=null, logged: \"Rate limiter error: The client is closed\"",
+    "pass": true
+  },
+  {
+    "test": "12t. timeoutMs validation",
+    "algo": "-",
+    "expected": "timeoutMs 0 → throws",
+    "actual": "throws: rateLimiter: \"timeoutMs\" must be a positive whole number of milliseconds (got 0)",
+    "pass": true
+  },
+  {
+    "test": "12t. timeoutMs validation",
+    "algo": "-",
+    "expected": "timeoutMs -5 → throws",
+    "actual": "throws: rateLimiter: \"timeoutMs\" must be a positive whole number of milliseconds (got -5)",
+    "pass": true
+  },
+  {
+    "test": "12t. timeoutMs validation",
+    "algo": "-",
+    "expected": "timeoutMs 1.5 → throws",
+    "actual": "throws: rateLimiter: \"timeoutMs\" must be a positive whole number of milliseconds (got 1.5)",
+    "pass": true
+  },
+  {
+    "test": "12t. timeoutMs validation",
+    "algo": "-",
+    "expected": "timeoutMs \"1000\" → throws",
+    "actual": "throws: rateLimiter: \"timeoutMs\" must be a positive whole number of milliseconds (got \"1000\")",
+    "pass": true
+  },
+  {
+    "test": "12t. timeoutMs validation",
+    "algo": "-",
+    "expected": "timeoutMs omitted → accepted",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "limit \"5\" → contains (got \"5\")",
+    "actual": "rateLimiter: \"limit\" must be a positive whole number (got \"5\")",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "windowMs \"60s\" → contains (got \"60s\")",
+    "actual": "rateLimiter: \"windowMs\" must be a positive whole number of milliseconds (got \"60s\")",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "failOpen \"yes\" → contains (got \"yes\")",
+    "actual": "rateLimiter: \"failOpen\" must be true or false (got \"yes\")",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "algorithm \"token-buckt\" → contains (got \"token-buckt\")",
+    "actual": "rateLimiter: unknown \"algorithm\" (got \"token-buckt\"). Use one of: fixed-window, token-bucket, sliding-window",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "limit 2.5 (number) → contains (got 2.5)",
+    "actual": "rateLimiter: \"limit\" must be a positive whole number (got 2.5)",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "timeoutMs \"1000\" → contains (got \"1000\")",
+    "actual": "rateLimiter: \"timeoutMs\" must be a positive whole number of milliseconds (got \"1000\")",
+    "pass": true
+  },
+  {
+    "test": "12m. message format",
+    "algo": "-",
+    "expected": "fake client → contains rateLimiter: \"client\" must be a node-redis client (an object with an eval method)",
+    "actual": "rateLimiter: \"client\" must be a node-redis client (an object with an eval method)",
+    "pass": true
+  },
+  {
+    "test": "10. (setup) Redis stopped",
+    "algo": "-",
+    "expected": "ping fails",
+    "actual": "down",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, disableOfflineQueue, failOpen:true",
+    "algo": "fixed-window",
+    "expected": "instant 200",
+    "actual": "200 in 3ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, disableOfflineQueue, failOpen:true",
+    "algo": "token-bucket",
+    "expected": "instant 200",
+    "actual": "200 in 2ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, disableOfflineQueue, failOpen:true",
+    "algo": "sliding-window",
+    "expected": "instant 200",
+    "actual": "200 in 2ms",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, disableOfflineQueue, failOpen:false",
+    "algo": "fixed-window",
+    "expected": "instant 503",
+    "actual": "503 in 2ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, disableOfflineQueue, failOpen:false",
+    "algo": "token-bucket",
+    "expected": "instant 503",
+    "actual": "503 in 2ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, disableOfflineQueue, failOpen:false",
+    "algo": "sliding-window",
+    "expected": "instant 503",
+    "actual": "503 in 1ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10c. Redis down, default client (offline queue), failOpen:true, timeoutMs:200",
+    "algo": "token-bucket",
+    "expected": "200 after ≈200ms (3 requests)",
+    "actual": "200 in 211ms; 200 in 205ms; 200 in 204ms body={\"ip\":\"::ffff:127.0.0.1\",\"message\":\"hello there\"}",
+    "pass": true
+  },
+  {
+    "test": "10c. Redis down, default client (offline queue), failOpen:false, default timeoutMs",
+    "algo": "token-bucket",
+    "expected": "503 after ≈1000ms (3 requests)",
+    "actual": "503 in 1013ms; 503 in 1004ms; 503 in 1003ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10c. Redis down, default client (offline queue), failOpen:true, default timeoutMs",
+    "algo": "token-bucket",
+    "expected": "200 after ≈1000ms (3 requests)",
+    "actual": "200 in 1013ms; 200 in 1006ms; 200 in 1003ms body={\"ip\":\"::ffff:127.0.0.1\",\"message\":\"hello there\"}",
+    "pass": true
+  },
+  {
+    "test": "10. (teardown) Redis restarted",
+    "algo": "-",
+    "expected": "PONG",
+    "actual": "PONG",
+    "pass": true
+  },
+  {
+    "test": "10c'. queued evals replayed after restart (info)",
+    "algo": "token-bucket",
+    "expected": "(observe) keys for timed-out requests",
+    "actual": "9 keys written after reconnect: ratelimit:bucket:q200-0, ratelimit:bucket:q200-1, ratelimit:bucket:q200-2, ratelimit:bucket:qclosed-0, ratelimit:bucket:qclosed-1, ratelimit:bucket:qclosed-2, ratelimit:bucket:qopen-0, ratelimit:bucket:qopen-1, ratelimit:bucket:qopen-2",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (4.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after restart, default client, failOpen:true, default timeoutMs",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "10d. after restart, default client, failOpen:false, default timeoutMs",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "10d. after restart, default client, failOpen:true, timeoutMs:200",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429",
+    "pass": true
+  }
+]

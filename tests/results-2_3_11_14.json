@@ -1,0 +1,100 @@
+[
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "token-bucket",
+    "expected": "≈12",
+    "actual": "Retry-After=12",
+    "pass": true
+  },
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "fixed-window",
+    "expected": "1..60",
+    "actual": "Retry-After=60",
+    "pass": true
+  },
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "sliding-window",
+    "expected": "≈60",
+    "actual": "Retry-After=60",
+    "pass": true
+  },
+  {
+    "test": "3. hammering doesn't extend block",
+    "algo": "token-bucket",
+    "expected": "frees at ≈12s",
+    "actual": "freed at 12.07s after 116 blocked requests",
+    "pass": true
+  },
+  {
+    "test": "3. hammering doesn't extend block",
+    "algo": "sliding-window",
+    "expected": "frees at ≈60s",
+    "actual": "freed at 60.04s after 582 blocked requests",
+    "pass": true
+  },
+  {
+    "test": "3. hammering doesn't extend block",
+    "algo": "fixed-window",
+    "expected": "frees at ≈60s",
+    "actual": "freed at 60.04s after 582 blocked requests",
+    "pass": true
+  },
+  {
+    "test": "11. keys expire after window",
+    "algo": "sliding-window",
+    "expected": "0 < PTTL ≤ 60000, key gone after ~61.5s",
+    "actual": "PTTL right after burst=59997; exists after 61.5s=0",
+    "pass": true
+  },
+  {
+    "test": "11. keys expire after window",
+    "algo": "fixed-window",
+    "expected": "0 < PTTL ≤ 60000, key gone after ~61.5s",
+    "actual": "PTTL right after burst=59993; exists after 61.5s=0",
+    "pass": true
+  },
+  {
+    "test": "11. keys expire after window",
+    "algo": "token-bucket",
+    "expected": "0 < PTTL ≤ 60000, key gone after ~61.5s",
+    "actual": "PTTL right after burst=60000; exists after 61.5s=0",
+    "pass": true
+  },
+  {
+    "test": "11. no ratelimit:* keys remain",
+    "algo": "all",
+    "expected": "0 keys",
+    "actual": "0 keys",
+    "pass": true
+  },
+  {
+    "test": "14. throughput (50 conns, 10s)",
+    "algo": "no limiter",
+    "expected": "(measure)",
+    "actual": "90644 req/s, avg latency 0.03ms, p99 1ms, non-2xx=0, errors=0",
+    "pass": true
+  },
+  {
+    "test": "14. throughput (50 conns, 10s)",
+    "algo": "fixed-window",
+    "expected": "(measure)",
+    "actual": "74807 req/s, avg latency 0.01ms, p99 0ms, non-2xx=0, errors=0",
+    "pass": true
+  },
+  {
+    "test": "14. throughput (50 conns, 10s)",
+    "algo": "token-bucket",
+    "expected": "(measure)",
+    "actual": "76553 req/s, avg latency 0.02ms, p99 0ms, non-2xx=0, errors=0",
+    "pass": true
+  },
+  {
+    "test": "14. throughput (50 conns, 10s)",
+    "algo": "sliding-window",
+    "expected": "(measure)",
+    "actual": "74621 req/s, avg latency 0.02ms, p99 1ms, non-2xx=0, errors=0",
+    "pass": true
+  }
+]

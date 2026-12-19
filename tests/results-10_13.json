@@ -1,0 +1,219 @@
+[
+  {
+    "test": "10. (setup) Redis stopped",
+    "algo": "-",
+    "expected": "ping fails",
+    "actual": "down",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "fixed-window",
+    "expected": "instant 200",
+    "actual": "200 in 3ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "token-bucket",
+    "expected": "instant 200",
+    "actual": "200 in 1ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "sliding-window",
+    "expected": "instant 200",
+    "actual": "200 in 2ms",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "fixed-window",
+    "expected": "instant 503",
+    "actual": "503 in 1ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "token-bucket",
+    "expected": "instant 503",
+    "actual": "503 in 2ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "sliding-window",
+    "expected": "instant 503",
+    "actual": "503 in 1ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10c. Redis down, client WITHOUT disableOfflineQueue (info)",
+    "algo": "token-bucket",
+    "expected": "(not in spec) — observe",
+    "actual": "TIMEOUT/TimeoutError after 5003ms",
+    "pass": true
+  },
+  {
+    "test": "10. (teardown) Redis restarted",
+    "algo": "-",
+    "expected": "PONG",
+    "actual": "PONG",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "6×429 (3.0s after restart)",
+    "pass": false
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "6×429 (3.1s after restart)",
+    "pass": false
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "6×429 (3.1s after restart)",
+    "pass": false
+  },
+  {
+    "test": "13a. windowMs 1000, limit 5",
+    "algo": "sliding-window",
+    "expected": "5×200,429; after 1.1s 5×200,429 again",
+    "actual": "5×200, 1×429 (RA=1); after: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "13a. windowMs 1000, limit 5",
+    "algo": "token-bucket",
+    "expected": "5×200,429; after 1.1s 5×200,429 again",
+    "actual": "5×200, 1×429 (RA=1); after: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "13a. windowMs 1000, limit 5",
+    "algo": "fixed-window",
+    "expected": "5×200,429; after 1.1s 5×200,429 again",
+    "actual": "5×200, 1×429 (RA=1); after: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "13b. limit 1",
+    "algo": "sliding-window",
+    "expected": "200, 429, 429; RA≈60",
+    "actual": "200, 429, 429 (RA=60)",
+    "pass": true
+  },
+  {
+    "test": "13b. limit 1",
+    "algo": "token-bucket",
+    "expected": "200, 429, 429; RA≈60",
+    "actual": "200, 429, 429 (RA=60)",
+    "pass": true
+  },
+  {
+    "test": "13b. limit 1",
+    "algo": "fixed-window",
+    "expected": "200, 429, 429; RA≈60",
+    "actual": "200, 429, 429 (RA=60)",
+    "pass": true
+  },
+  {
+    "test": "13c. limit 1000",
+    "algo": "fixed-window",
+    "expected": "exactly 1000×200 of 1100",
+    "actual": "1000×200, 100×429; next=429",
+    "pass": true
+  },
+  {
+    "test": "13c. limit 1000",
+    "algo": "token-bucket",
+    "expected": "exactly 1000×200 of 1100",
+    "actual": "1002×200, 98×429; next=429",
+    "pass": false
+  },
+  {
+    "test": "13c. limit 1000",
+    "algo": "sliding-window",
+    "expected": "exactly 1000×200 of 1100",
+    "actual": "1000×200, 100×429; next=429 ZCARD=1000",
+    "pass": true
+  },
+  {
+    "test": "13d. fixed-window windowMs 500",
+    "algo": "fixed-window",
+    "expected": "allowed again after 600ms",
+    "actual": "key PTTL=996ms; request at 600ms → 429 (RA=0)",
+    "pass": false
+  },
+  {
+    "test": "13d. fixed-window windowMs 1500",
+    "algo": "fixed-window",
+    "expected": "allowed again after 1600ms",
+    "actual": "key PTTL=1996ms; request at 1600ms → 429 (RA=0)",
+    "pass": false
+  },
+  {
+    "test": "13e. Retry-After never 0",
+    "algo": "token-bucket",
+    "expected": "Retry-After ≥ 1",
+    "actual": "values seen: 1",
+    "pass": true
+  },
+  {
+    "test": "13e. Retry-After never 0",
+    "algo": "fixed-window",
+    "expected": "Retry-After ≥ 1",
+    "actual": "values seen: 1, 0",
+    "pass": false
+  },
+  {
+    "test": "13e. Retry-After never 0",
+    "algo": "sliding-window",
+    "expected": "Retry-After ≥ 1",
+    "actual": "values seen: 1",
+    "pass": true
+  },
+  {
+    "test": "13f. skip throws (info)",
+    "algo": "token-bucket",
+    "expected": "(observe; failOpen:true)",
+    "actual": "500 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8",
+    "pass": true
+  },
+  {
+    "test": "13f. keyGenerator throws (info)",
+    "algo": "token-bucket",
+    "expected": "(observe; failOpen:true)",
+    "actual": "500 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8",
+    "pass": true
+  }
+]

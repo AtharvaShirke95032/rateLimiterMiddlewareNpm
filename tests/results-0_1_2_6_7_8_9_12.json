@@ -1,0 +1,352 @@
+[
+  {
+    "test": "0. server.js uses ALGO env",
+    "algo": "fixed-window",
+    "expected": "key ratelimit:fixed:*",
+    "actual": "ratelimit:bucket:::ffff:127.0.0.1",
+    "pass": false
+  },
+  {
+    "test": "0. server.js uses ALGO env",
+    "algo": "token-bucket",
+    "expected": "key ratelimit:bucket:*",
+    "actual": "ratelimit:bucket:::ffff:127.0.0.1",
+    "pass": true
+  },
+  {
+    "test": "0. server.js uses ALGO env",
+    "algo": "sliding-window",
+    "expected": "key ratelimit:sliding:*",
+    "actual": "ratelimit:bucket:::ffff:127.0.0.1",
+    "pass": false
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "sliding-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "token-bucket",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=12; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "1. basic limit",
+    "algo": "fixed-window",
+    "expected": "5×200, 429 + Retry-After + JSON",
+    "actual": "5×200, 1×429; Retry-After=60; body={\"error\":\"Too Many Requests\"}; application/json; charset=utf-8",
+    "pass": true
+  },
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "fixed-window",
+    "expected": "1..60",
+    "actual": "Retry-After=60",
+    "pass": true
+  },
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "token-bucket",
+    "expected": "≈12",
+    "actual": "Retry-After=12",
+    "pass": true
+  },
+  {
+    "test": "2. Retry-After after instant burst",
+    "algo": "sliding-window",
+    "expected": "≈60",
+    "actual": "Retry-After=60",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "fixed-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "sliding-window",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "6. 150 parallel requests",
+    "algo": "token-bucket",
+    "expected": "exactly 5×200, 145×429",
+    "actual": "5×200, 145×429, other=0",
+    "pass": true
+  },
+  {
+    "test": "7a. 2 instances, alternating",
+    "algo": "fixed-window",
+    "expected": "5×200 then 429 (shared)",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429",
+    "pass": true
+  },
+  {
+    "test": "7b. 2 instances, 120 parallel split",
+    "algo": "fixed-window",
+    "expected": "exactly 5×200 total",
+    "actual": "5×200, 115×429",
+    "pass": true
+  },
+  {
+    "test": "7a. 2 instances, alternating",
+    "algo": "token-bucket",
+    "expected": "5×200 then 429 (shared)",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429",
+    "pass": true
+  },
+  {
+    "test": "7b. 2 instances, 120 parallel split",
+    "algo": "token-bucket",
+    "expected": "exactly 5×200 total",
+    "actual": "5×200, 115×429",
+    "pass": true
+  },
+  {
+    "test": "7a. 2 instances, alternating",
+    "algo": "sliding-window",
+    "expected": "5×200 then 429 (shared)",
+    "actual": "3000:200 3001:200 3000:200 3001:200 3000:200 3001:429",
+    "pass": true
+  },
+  {
+    "test": "7b. 2 instances, 120 parallel split",
+    "algo": "sliding-window",
+    "expected": "exactly 5×200 total",
+    "actual": "5×200, 115×429",
+    "pass": true
+  },
+  {
+    "test": "8. skip /favicon.ico",
+    "algo": "token-bucket",
+    "expected": "favicon never 429, no key; then 5×200,429",
+    "actual": "favicon: 10×404; keys after favicon: 0; /hello: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "8. skip /favicon.ico",
+    "algo": "sliding-window",
+    "expected": "favicon never 429, no key; then 5×200,429",
+    "actual": "favicon: 10×404; keys after favicon: 0; /hello: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "8. skip /favicon.ico",
+    "algo": "fixed-window",
+    "expected": "favicon never 429, no key; then 5×200,429",
+    "actual": "favicon: 10×404; keys after favicon: 0; /hello: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "8. skip /favicon.ico (server.js)",
+    "algo": "token-bucket",
+    "expected": "favicon not limited; then 5×200,429",
+    "actual": "favicon: 10×404; /hello: 5×200, 1×429",
+    "pass": true
+  },
+  {
+    "test": "9. keyGenerator x-api-key",
+    "algo": "token-bucket",
+    "expected": "alice 5×200,429; bob 5×200,429 (separate)",
+    "actual": "alice: 5×200, 1×429; bob: 5×200, 1×429; keys: ratelimit:bucket:alice, ratelimit:bucket:bob",
+    "pass": true
+  },
+  {
+    "test": "9. keyGenerator x-api-key",
+    "algo": "fixed-window",
+    "expected": "alice 5×200,429; bob 5×200,429 (separate)",
+    "actual": "alice: 5×200, 1×429; bob: 5×200, 1×429; keys: ratelimit:fixed:alice, ratelimit:fixed:bob",
+    "pass": true
+  },
+  {
+    "test": "9. keyGenerator x-api-key",
+    "algo": "sliding-window",
+    "expected": "alice 5×200,429; bob 5×200,429 (separate)",
+    "actual": "alice: 5×200, 1×429; bob: 5×200, 1×429; keys: ratelimit:sliding:alice, ratelimit:sliding:bob",
+    "pass": true
+  },
+  {
+    "test": "9b. keyGenerator, header missing (info)",
+    "algo": "token-bucket",
+    "expected": "(no spec) — observe",
+    "actual": "no-header requests: 5×200, 1×429; key used: ratelimit:bucket:undefined",
+    "pass": true
+  },
+  {
+    "test": "9b. keyGenerator, header missing (info)",
+    "algo": "fixed-window",
+    "expected": "(no spec) — observe",
+    "actual": "no-header requests: 5×200, 1×429; key used: ratelimit:fixed:undefined",
+    "pass": true
+  },
+  {
+    "test": "9b. keyGenerator, header missing (info)",
+    "algo": "sliding-window",
+    "expected": "(no spec) — observe",
+    "actual": "no-header requests: 5×200, 1×429; key used: ratelimit:sliding:undefined",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "no args → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a connected node-redis client",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "missing client → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a connected node-redis client",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "fake client without eval → throws",
+    "actual": "throws: rateLimiter: \"client\" must be a connected node-redis client",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "algorithm \"token-buckt\" → throws",
+    "actual": "throws: rateLimiter: unknown \"algorithm\" (got token-buckt). Use one of: fixed-window, token-bucket, sliding-window",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit 0 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 0)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit -1 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got -1)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit 2.5 → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 2.5)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "limit \"5\" → throws",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got 5)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs 0 → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive number of milliseconds (got 0)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "windowMs \"60s\" → throws",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive number of milliseconds (got 60s)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "failOpen \"yes\" → throws",
+    "actual": "throws: rateLimiter: \"failOpen\" must be true or false (got yes)",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "skip \"x\" → throws",
+    "actual": "throws: rateLimiter: \"skip\" must be a function",
+    "pass": true
+  },
+  {
+    "test": "12. validation",
+    "algo": "-",
+    "expected": "keyGenerator 123 → throws",
+    "actual": "throws: rateLimiter: \"keyGenerator\" must be a function",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "limit NaN",
+    "actual": "throws: rateLimiter: \"limit\" must be a positive whole number (got NaN)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "windowMs Infinity",
+    "actual": "throws: rateLimiter: \"windowMs\" must be a positive number of milliseconds (got Infinity)",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "limit 1e21 (huge)",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "windowMs 0.5 (sub-ms)",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "algorithm null",
+    "actual": "throws: rateLimiter: unknown \"algorithm\" (got null). Use one of: fixed-window, token-bucket, sliding-window",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "fake client {eval(){}}",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12x. validation extras (info)",
+    "algo": "-",
+    "expected": "client created but never connected",
+    "actual": "accepted",
+    "pass": true
+  },
+  {
+    "test": "12y. bad client at request time (info)",
+    "algo": "-",
+    "expected": "(observe)",
+    "actual": "fake {eval(){}}: 10th request next()=true, status=null, logged: \"Rate limiter error: undefined is not iterable (cannot read property Symbol(Symbol.iterator))\"",
+    "pass": true
+  },
+  {
+    "test": "12y. bad client at request time (info)",
+    "algo": "-",
+    "expected": "(observe)",
+    "actual": "never-connected client: 10th request next()=true, status=null, logged: \"Rate limiter error: The client is closed\"",
+    "pass": true
+  }
+]

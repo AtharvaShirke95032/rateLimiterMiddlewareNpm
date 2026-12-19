@@ -1,0 +1,107 @@
+[
+  {
+    "test": "10. (setup) Redis stopped",
+    "algo": "-",
+    "expected": "ping fails",
+    "actual": "down",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "fixed-window",
+    "expected": "instant 200",
+    "actual": "200 in 4ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "token-bucket",
+    "expected": "instant 200",
+    "actual": "200 in 3ms",
+    "pass": true
+  },
+  {
+    "test": "10a. Redis down, failOpen:true",
+    "algo": "sliding-window",
+    "expected": "instant 200",
+    "actual": "200 in 2ms",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "fixed-window",
+    "expected": "instant 503",
+    "actual": "503 in 2ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "token-bucket",
+    "expected": "instant 503",
+    "actual": "503 in 3ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10b. Redis down, failOpen:false",
+    "algo": "sliding-window",
+    "expected": "instant 503",
+    "actual": "503 in 2ms body={\"error\":\"Rate limiter unavailable\"}",
+    "pass": true
+  },
+  {
+    "test": "10c. Redis down, client WITHOUT disableOfflineQueue (info)",
+    "algo": "token-bucket",
+    "expected": "(not in spec) — observe",
+    "actual": "TIMEOUT/TimeoutError after 5002ms",
+    "pass": true
+  },
+  {
+    "test": "10. (teardown) Redis restarted",
+    "algo": "-",
+    "expected": "PONG",
+    "actual": "PONG",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:true), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "fixed-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.0s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "token-bucket",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.1s after restart)",
+    "pass": true
+  },
+  {
+    "test": "10d. after Redis restart (failOpen:false), no server restart",
+    "algo": "sliding-window",
+    "expected": "5×200, 429",
+    "actual": "5×200, 1×429 (3.1s after restart)",
+    "pass": true
+  }
+]
